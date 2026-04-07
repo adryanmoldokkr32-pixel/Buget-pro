@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Buget Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0A0A0A;--card:#111111;--gold:#D4AF37;--gold-dark:#B8860B;--silver:#C0C0C0;--neon-green:#00FF41;--neon-red:#FF0040;--border:rgba(212,175,55,0.3)}
+body{background:var(--bg);color:var(--silver);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#root{max-width:500px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:80px}
+input,select,textarea{font-family:'Outfit',sans-serif}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 15px rgba(212,175,55,0.4)}50%{box-shadow:0 0 25px rgba(212,175,55,0.7)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.fade-in{animation:fadeIn 0.3s ease-out}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 0 15px rgba(212,175,55,0.08);animation:fadeIn 0.3s ease-out}
+.card-gold{border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,0.15)}
+.btn{background:transparent;border:1.5px solid var(--gold);color:var(--gold);border-radius:8px;padding:10px 20px;font-weight:600;cursor:pointer;font-size:14px;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.btn:active{transform:scale(0.96)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;color:#000;border-radius:8px;padding:12px 24px;font-weight:700;cursor:pointer;font-size:15px;font-family:'Outfit',sans-serif}
+.btn-neon-green{background:var(--neon-green);border:none;color:#000;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:12px;font-family:'Outfit',sans-serif;box-shadow:0 0 10px rgba(0,255,65,0.3)}
+.btn-neon-red{background:var(--neon-red);border:none;color:#fff;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:12px;font-family:'Outfit',sans-serif;box-shadow:0 0 10px rgba(255,0,64,0.3)}
+.input{background:#1A1A1A;border:1px solid #333;border-radius:8px;padding:12px 16px;color:#fff;font-size:16px;width:100%;outline:none}
+.input:focus{border-color:var(--gold)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:500px;background:rgba(10,10,10,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(212,175,55,0.15);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 0 max(10px,env(safe-area-inset-bottom));z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;cursor:pointer;padding:4px 8px;color:#555;transition:all 0.2s}
+.nav-item.active{color:var(--gold)}
+.nav-chat{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border-radius:16px;padding:10px 18px;margin-top:-24px;animation:glow 2s ease-in-out infinite;font-weight:700}
+.toggle{display:flex;background:#1A1A1A;border-radius:10px;padding:3px;margin-bottom:16px}
+.toggle button{flex:1;padding:10px;border-radius:8px;border:none;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.2s;font-family:'Outfit',sans-serif}
+.progress-bar{background:#222;border-radius:6px;height:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-dark));border-radius:6px;transition:width 0.5s}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;word-wrap:break-word}
+.chat-user{background:#1a1500;border:1px solid var(--gold);margin-left:auto}
+.chat-bot{background:#151515;border:1px solid #222}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;white-space:nowrap;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--gold);font-family:'Outfit',sans-serif}
+.chip:active{background:rgba(212,175,55,0.15)}
+.skeleton{background:linear-gradient(90deg,#111 25%,#1a1a1a 50%,#111 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;height:20px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useRef,useCallback}=React;
+const API="https://wzhuxmnycrhevtczqtpq.supabase.co/functions/v1/finance-api";
+const CHAT_API="https://wzhuxmnycrhevtczqtpq.supabase.co/functions/v1/finance-chatbot/chat";
+const fmt=n=>parseFloat(n||0).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>new Date(d).toLocaleDateString("ro-RO",{day:"2-digit",month:"short"});
+async function api(path,opts){try{const r=await fetch(API+path,opts);return await r.json();}catch(e){return null;}}
+
+function App(){
+const[page,setPage]=useState(“home”);
+const[data,setData]=useState({balance:{},bills:[],transactions:[],debts:[],subscriptions:[],categories:[],notifications:[]});
+const[loading,setLoading]=useState(true);
+const loadData=useCallback(async()=>{
+setLoading(true);
+const[balance,summary]=await Promise.all([api(”/balance”),api(”/summary”)]);
+setData({balance:balance||{},bills:summary?.bills||[],transactions:summary?.recentTransactions||[],debts:summary?.debts||[],subscriptions:summary?.subscriptions||[],categories:summary?.categories||[],notifications:summary?.notifications||[]});
+setLoading(false);
+},[]);
+useEffect(()=>{loadData();},[loadData]);
+
+if(loading&&page!==“chat”)return(
+
+<div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh"}}>
+<div style={{textAlign:"center"}}>
+<div style={{fontSize:48,marginBottom:12}}>💰</div>
+<div style={{color:"#D4AF37",fontWeight:800,fontSize:24,letterSpacing:-0.5}}>Buget Pro</div>
+<div style={{color:"#444",fontSize:12,marginTop:8,animation:"pulse 1.5s infinite"}}>Se încarcă…</div>
+</div>
+</div>
+);
+
+return(<>
+{page===“home”&&<Dashboard setPage={setPage} data={data}/>}
+{page===“chat”&&<ChatPage setPage={setPage}/>}
+{page===“add”&&<AddPage setPage={setPage} categories={data.categories} refresh={loadData}/>}
+{page===“reports”&&<ReportsPage data={data}/>}
+{page===“settings”&&<SettingsPage data={data}/>}
+
+<Nav page={page} setPage={setPage}/>
+</>);
+}
+
+function Nav({page,setPage}){
+const items=[
+{id:“home”,icon:“🏠”,label:“Acasă”},
+{id:“chat”,icon:“💬”,label:“Chat AI”,special:true},
+{id:“add”,icon:“➕”,label:“Adaugă”},
+{id:“reports”,icon:“📊”,label:“Rapoarte”},
+{id:“settings”,icon:“⚙️”,label:“Setări”},
+];
+return(
+
+<div className="nav">
+{items.map(n=>(
+<div key={n.id} onClick={()=>setPage(n.id)} className={`nav-item ${page===n.id?"active":""} ${n.special?"nav-chat":""}`}>
+<span style={{fontSize:n.special?22:18}}>{n.icon}</span>
+<span>{n.label}</span>
+</div>
+))}
+</div>
+);
+}
+
+function Dashboard({setPage,data}){
+const{balance,bills,transactions,notifications}=data;
+const unread=(notifications||[]).filter(n=>!n.is_read).length;
+return(
+
+<div style={{padding:"0 16px"}} className="fade-in">
+<div style={{padding:"16px 4px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+<div style={{fontSize:22,fontWeight:800,color:"#fff",letterSpacing:-0.5}}><span style={{color:"#D4AF37"}}>Buget</span> Pro</div>
+<div style={{position:"relative",cursor:"pointer"}} onClick={()=>setPage("settings")}>
+<span style={{fontSize:20}}>🔔</span>
+{unread>0&&<div style={{position:"absolute",top:-4,right:-6,background:"#FF0040",color:"#fff",borderRadius:"50%",width:16,height:16,fontSize:9,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}}>{unread}</div>}
+</div>
+</div>
+<div className="card card-gold" style={{background:"linear-gradient(135deg,#1a1500 0%,#111 100%)"}}>
+<div style={{fontSize:11,color:"#888",textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>Sold Total</div>
+<div style={{fontSize:32,fontWeight:900,color:"#fff",letterSpacing:-1}}>{fmt(balance?.balance?.total)} <span style={{fontSize:16,color:"#D4AF37"}}>€</span></div>
+<div style={{display:"flex",gap:24,marginTop:12}}>
+<div><div style={{fontSize:10,color:"#666"}}>CONT</div><div style={{fontSize:16,fontWeight:600,color:"#fff"}}>{fmt(balance?.balance?.bank)} €</div></div>
+<div><div style={{fontSize:10,color:"#666"}}>CASH</div><div style={{fontSize:16,fontWeight:600,color:"#fff"}}>{fmt(balance?.balance?.cash)} €</div></div>
+</div>
+</div>
+<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
+{[
+{icon:"📋",label:"Facturi",value:`${fmt(balance?.unpaidBills)} €`,sub:`neplătite`,color:"#FF0040",pg:"reports"},
+{icon:"📝",label:"Datorii",value:`${fmt(balance?.totalDebt)} €`,sub:"rămas",color:"#FF6B35",pg:"reports"},
+{icon:"📱",label:"Abonamente",value:`${fmt(balance?.totalSubscriptions)} €`,sub:"/lună",color:"#6C63FF",pg:"settings"},
+{icon:"💰",label:"Economii",value:`${balance?.income?.total>0?Math.max(0,((parseFloat(balance?.balance?.total||0)/parseFloat(balance?.income?.total||1))*100)).toFixed(0):0}%`,sub:"din venit",color:"#00FF41",pg:"reports"},
+].map((s,i)=>(
+<div key={i} className="card" style={{textAlign:"center",cursor:"pointer",borderColor:"transparent"}} onClick={()=>setPage(s.pg)}>
+<div style={{fontSize:20,marginBottom:4}}>{s.icon}</div>
+<div style={{fontSize:10,color:"#888",textTransform:"uppercase",letterSpacing:1}}>{s.label}</div>
+<div style={{fontSize:18,fontWeight:700,color:s.color,marginTop:4}}>{s.value}</div>
+<div style={{fontSize:10,color:"#555"}}>{s.sub}</div>
+</div>
+))}
+</div>
+<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:10}}>📊 vs. Luna trecută</div>
+<div style={{display:"flex",justifyContent:"space-around"}}>
+{[{l:"Venituri",v:balance?.comparison?.incomeChange,good:true},{l:"Cheltuieli",v:balance?.comparison?.expenseChange,good:false}].map((c,i)=>{
+const val=parseFloat(c.v||0);const up=val>0;const color=c.good?(up?"#00FF41":"#FF0040"):(up?"#FF0040":"#00FF41");
+return(<div key={i} style={{display:"flex",alignItems:"center",gap:6}}><span style={{color:"#888",fontSize:13}}>{c.l}:</span><span style={{color,fontSize:13,fontWeight:600}}>{up?"▲":"▼"} {Math.abs(val).toFixed(1)}%</span></div>);
+})}
+</div>
+</div>
+<div className="card">
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+<span style={{fontSize:13,fontWeight:700,color:"#fff"}}>📜 Ultimele tranzacții</span>
+<span style={{fontSize:11,color:"#D4AF37",cursor:"pointer"}} onClick={()=>setPage("reports")}>Vezi tot →</span>
+</div>
+{(transactions||[]).slice(0,5).map((t,i)=>(
+<div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:i<4?"1px solid #1a1a1a":"none"}}>
+<div style={{display:"flex",alignItems:"center",gap:8}}>
+<span style={{fontSize:18}}>{t.categories?.icon||"📦"}</span>
+<div><div style={{fontSize:13,color:"#fff"}}>{(t.description||t.categories?.name||"").substring(0,22)}</div><div style={{fontSize:10,color:"#555"}}>{fmtDate(t.transaction_date)}</div></div>
+</div>
+<div style={{textAlign:"right"}}>
+<div style={{fontSize:14,fontWeight:700,color:t.type==="income"?"#00FF41":"#FF0040"}}>{t.type==="income"?"+":"-"}{fmt(t.amount)} €</div>
+<span style={{fontSize:9,padding:"1px 6px",background:t.payment_method==="cash"?"#222":"#1a1a2e",borderRadius:4,color:"#666"}}>{t.payment_method==="cash"?"CASH":"CONT"}</span>
+</div>
+</div>
+))}
+{(!transactions||!transactions.length)&&<div style={{color:"#333",textAlign:"center",padding:20,fontSize:13}}>Nicio tranzacție încă</div>}
+</div>
+{(bills||[]).filter(b=>b.status==="unpaid").length>0&&(
+<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:10}}>🔴 Facturi urgente</div>
+{(bills||[]).filter(b=>b.status==="unpaid").slice(0,3).map((b,i)=>(
+<div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:"1px solid #1a1a1a"}}>
+<div><div style={{fontSize:13,color:"#fff"}}>{b.categories?.icon} {b.name}</div><div style={{fontSize:10,color:"#555"}}>Ziua {b.due_day}</div></div>
+<div style={{display:"flex",alignItems:"center",gap:8}}>
+<span style={{fontSize:14,fontWeight:700,color:"#FF0040"}}>{fmt(b.amount)} €</span>
+<button className="btn-neon-green" onClick={async()=>{await api(`/bills/${b.id}/pay`,{method:"PUT"});location.reload();}}>PLĂTIT</button>
+</div>
+</div>
+))}
+</div>
+)}
+</div>
+);
+}
+
+function ChatPage({setPage}){
+const[msgs,setMsgs]=useState([{role:“bot”,text:“👋 **Salut!** Sunt asistentul tău financiar AI.\n\n📸 Trimite **poză** cu bon/factură\n📱 **Screenshot** Revolut/BNP\n📄 **PDF** extras de cont\n📝 **Contract** chirie/abonament\n💬 Sau scrie o comandă”}]);
+const[input,setInput]=useState(””);
+const[loading,setLoading]=useState(false);
+const chatRef=useRef(null);const fileRef=useRef(null);
+useEffect(()=>{chatRef.current?.scrollTo(0,chatRef.current.scrollHeight);},[msgs]);
+const send=async(text,image)=>{
+if(!text?.trim()&&!image)return;
+setMsgs(m=>[…m,{role:“user”,text:text||“📷 Document trimis”,hasImg:!!image}]);
+setInput(””);setLoading(true);
+try{
+const body={message:text||“Document din poza”};if(image)body.image=image;
+const r=await fetch(CHAT_API,{method:“POST”,headers:{“Content-Type”:“application/json”},body:JSON.stringify(body)});
+const d=await r.json();setMsgs(m=>[…m,{role:“bot”,text:d.reply||“Eroare”}]);
+}catch(e){setMsgs(m=>[…m,{role:“bot”,text:“❌ Eroare conexiune”}]);}
+setLoading(false);
+};
+const handleFile=e=>{
+const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();
+reader.onload=ev=>{
+const b64=ev.target.result;
+if(file.type===“application/pdf”){send(“PDF document”,b64);return;}
+const img=new Image();img.onload=()=>{const c=document.createElement(“canvas”);const max=1024;let w=img.width,h=img.height;if(w>max){h=(h*max)/w;w=max;}c.width=w;c.height=h;c.getContext(“2d”).drawImage(img,0,0,w,h);send(“Bon din poză”,c.toDataURL(“image/jpeg”,0.8));};img.src=b64;
+};reader.readAsDataURL(file);e.target.value=””;
+};
+const formatMsg=t=>t.replace(/**(.+?)**/g,’<strong style="color:#fff">$1</strong>’).replace(/\n/g,”<br/>”);
+const chips=[“📊 Bilanț”,“📋 Facturi”,“📜 Recent”,“💡 Sfaturi”,“📂 Categorii”];
+const chipCmds=[“bilant”,“facturi”,“recent”,“sfaturi”,“categorii”];
+return(
+
+<div style={{display:"flex",flexDirection:"column",height:"calc(100vh - 70px)"}}>
+<div style={{padding:"12px 16px",borderBottom:"1px solid #1a1a1a",display:"flex",alignItems:"center",gap:8}}>
+<span onClick={()=>setPage("home")} style={{cursor:"pointer",fontSize:18}}>←</span>
+<span style={{color:"#fff",fontWeight:700,fontSize:16}}>💬 Asistent Financiar AI</span>
+</div>
+<div ref={chatRef} style={{flex:1,overflowY:"auto",padding:"12px 16px"}}>
+{msgs.map((m,i)=>(
+<div key={i} style={{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start",marginBottom:10}}>
+<div className={`chat-msg ${m.role==="user"?"chat-user":"chat-bot"}`}>
+{m.hasImg&&<div style={{fontSize:10,color:"#D4AF37",marginBottom:4}}>📷 Imagine atașată</div>}
+<div dangerouslySetInnerHTML={{__html:formatMsg(m.text)}}/>
+</div>
+</div>
+))}
+{loading&&<div style={{display:"flex",marginBottom:10}}><div className="chat-msg chat-bot"><span style={{color:"#D4AF37"}}>🔄 Analizez…</span></div></div>}
+</div>
+<div style={{padding:"4px 12px",display:"flex",gap:6,overflowX:"auto",flexShrink:0}}>
+{chips.map((c,i)=><button key={i} className="chip" onClick={()=>send(chipCmds[i])}>{c}</button>)}
+</div>
+<div style={{padding:"8px 12px 12px",display:"flex",gap:8,alignItems:"center",borderTop:"1px solid #1a1a1a",flexShrink:0}}>
+<input type="file" ref={fileRef} onChange={handleFile} accept="image/*,.pdf" capture="environment" style={{display:"none"}}/>
+<button onClick={()=>fileRef.current?.click()} style={{background:"none",border:"none",fontSize:22,cursor:"pointer",padding:4}}>📷</button>
+<input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send(input)} placeholder="Scrie un mesaj…" className="input" style={{flex:1,padding:"10px 14px"}}/>
+<button onClick={()=>send(input)} className="btn-gold" style={{padding:"10px 14px",borderRadius:10,fontSize:16}}>➤</button>
+</div>
+</div>
+);
+}
+
+function AddPage({setPage,categories,refresh}){
+const[type,setType]=useState(“expense”);const[amount,setAmount]=useState(””);const[method,setMethod]=useState(“bank”);
+const[catId,setCatId]=useState(””);const[desc,setDesc]=useState(””);const[date,setDate]=useState(new Date().toISOString().split(“T”)[0]);
+const[saving,setSaving]=useState(false);const[success,setSuccess]=useState(false);
+const filteredCats=(categories||[]).filter(c=>c.type===type);
+const save=async()=>{
+if(!amount)return;setSaving(true);
+const cat=categories?.find(c=>c.id===catId);const endpoint=type===“income”?”/income”:”/expense”;
+await api(endpoint,{method:“POST”,headers:{“Content-Type”:“application/json”},body:JSON.stringify({amount:parseFloat(amount),title:desc||(cat?.name||type),date,category:cat?.name||“Altele”,payment_method:method,source:cat?.name||“Salariu”})});
+setSaving(false);setSuccess(true);setAmount(””);setDesc(””);
+setTimeout(()=>{setSuccess(false);refresh();},1500);
+};
+return(
+
+<div style={{padding:"0 16px"}} className="fade-in">
+<div style={{padding:"16px 4px"}}><span style={{fontSize:18,fontWeight:700,color:"#fff"}}>➕ Adaugă</span></div>
+{success&&<div style={{background:"rgba(0,255,65,0.1)",border:"1px solid #00FF41",borderRadius:10,padding:14,marginBottom:12,textAlign:"center",color:"#00FF41",fontWeight:600}}>✅ Salvat cu succes!</div>}
+<div className="toggle">
+<button onClick={()=>setType("income")} style={{background:type==="income"?"#00FF41":"transparent",color:type==="income"?"#000":"#555"}}>💰 VENIT</button>
+<button onClick={()=>setType("expense")} style={{background:type==="expense"?"#FF0040":"transparent",color:type==="expense"?"#fff":"#555"}}>💸 CHELTUIALĂ</button>
+</div>
+<div className="card card-gold">
+<div style={{fontSize:11,color:"#888",textTransform:"uppercase",letterSpacing:1,marginBottom:8}}>Sumă</div>
+<input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0.00" className="input" style={{fontSize:32,textAlign:"center",fontWeight:800,background:"transparent",border:"none"}}/>
+<div style={{textAlign:"center",color:"#D4AF37",fontSize:18,fontWeight:600}}>EUR</div>
+</div>
+<div style={{display:"flex",gap:8,marginBottom:12}}>
+{["bank","cash"].map(m=>(
+<button key={m} onClick={()=>setMethod(m)} style={{flex:1,padding:12,borderRadius:8,border:method===m?"2px solid #D4AF37":"1px solid #333",background:method===m?"#1a1500":"#111",color:method===m?"#D4AF37":"#555",fontWeight:600,cursor:"pointer",fontSize:14,fontFamily:"'Outfit',sans-serif"}}>
+{m==="bank"?"🏦 CONT":"💵 CASH"}
+</button>
+))}
+</div>
+<select value={catId} onChange={e=>setCatId(e.target.value)} className="input" style={{marginBottom:12}}>
+<option value="">Selectează categorie</option>
+{filteredCats.map(c=><option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+</select>
+<input value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Descriere (opțional)" className="input" style={{marginBottom:12}}/>
+<input type="date" value={date} onChange={e=>setDate(e.target.value)} className="input" style={{marginBottom:16}}/>
+<button onClick={save} disabled={saving||!amount} className="btn-gold" style={{width:"100%",opacity:saving||!amount?0.5:1,fontSize:16,padding:14}}>
+{saving?"Se salvează…":"💾 SALVEAZĂ"}
+</button>
+</div>
+);
+}
+
+function ReportsPage({data}){
+const[tab,setTab]=useState(“overview”);const{balance,bills,debts,transactions}=data;
+return(
+
+<div style={{padding:"0 16px"}} className="fade-in">
+<div style={{padding:"16px 4px"}}><span style={{fontSize:18,fontWeight:700,color:"#fff"}}>📊 Rapoarte</span></div>
+<div style={{display:"flex",gap:4,marginBottom:16,overflowX:"auto"}}>
+{[{id:"overview",l:"📊 General"},{id:"debts",l:"📝 Datorii"},{id:"export",l:"📥 Export"}].map(t=>(
+<button key={t.id} onClick={()=>setTab(t.id)} className="btn" style={{padding:"8px 14px",fontSize:12,background:tab===t.id?"rgba(212,175,55,0.15)":"transparent",borderColor:tab===t.id?"#D4AF37":"#333",whiteSpace:"nowrap"}}>{t.l}</button>
+))}
+</div>
+{tab==="overview"&&<>
+<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:12}}>Luna curentă</div>
+<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+{[{l:"Venituri cont",v:balance?.income?.bank,c:"#00FF41"},{l:"Venituri cash",v:balance?.income?.cash,c:"#00FF41"},{l:"Cheltuieli cont",v:balance?.expenses?.bank,c:"#FF0040"},{l:"Cheltuieli cash",v:balance?.expenses?.cash,c:"#FF0040"}].map((s,i)=>(
+<div key={i}><div style={{fontSize:10,color:"#888"}}>{s.l}</div><div style={{fontSize:16,fontWeight:700,color:s.c}}>{fmt(s.v)} €</div></div>
+))}
+</div>
+</div>
+<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:10}}>Facturi neplătite</div>
+{(bills||[]).filter(b=>b.status==="unpaid").map((b,i)=>(
+<div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:"1px solid #1a1a1a"}}>
+<span style={{fontSize:13}}>{b.categories?.icon} {b.name}</span>
+<div style={{display:"flex",gap:6,alignItems:"center"}}>
+<span style={{fontWeight:700,color:"#FF0040"}}>{fmt(b.amount)} €</span>
+<button className="btn-neon-green" onClick={async()=>{await api(`/bills/${b.id}/pay`,{method:"PUT"});location.reload();}}>PLĂTIT</button>
+</div>
+</div>
+))}
+{!(bills||[]).filter(b=>b.status==="unpaid").length&&<div style={{color:"#333",textAlign:"center",padding:10}}>🎉 Totul plătit!</div>}
+</div>
+</>}
+{tab==="debts"&&<>
+<div className="card card-gold" style={{background:"linear-gradient(135deg,#1a0500,#111)"}}>
+<div style={{fontSize:11,color:"#888",textTransform:"uppercase",letterSpacing:1}}>Datorii totale</div>
+<div style={{fontSize:28,fontWeight:800,color:"#FF6B35"}}>{fmt(balance?.totalDebt)} <span style={{fontSize:14}}>€</span></div>
+</div>
+{(debts||[]).map((d,i)=>{
+const pct=d.total_amount>0?((d.paid_amount/d.total_amount)*100).toFixed(0):0;
+const remaining=parseFloat(d.remaining_amount||0);
+const monthsLeft=d.monthly_payment>0?Math.ceil(remaining/parseFloat(d.monthly_payment)):"∞";
+return(
+<div key={i} className="card">
+<div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+<div style={{fontSize:14,fontWeight:700,color:"#fff"}}>{d.name}</div>
+<span style={{fontSize:12,color:"#888"}}>{d.creditor}</span>
+</div>
+<div className="progress-bar" style={{marginBottom:8}}><div className="progress-fill" style={{width:`${pct}%`}}/></div>
+<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4,fontSize:11}}>
+<div><span style={{color:"#888"}}>Total:</span><br/><span style={{color:"#fff",fontWeight:600}}>{fmt(d.total_amount)} €</span></div>
+<div><span style={{color:"#888"}}>Plătit:</span><br/><span style={{color:"#00FF41",fontWeight:600}}>{fmt(d.paid_amount)} €</span></div>
+<div><span style={{color:"#888"}}>Rămas:</span><br/><span style={{color:"#FF0040",fontWeight:600}}>{fmt(d.remaining_amount)} €</span></div>
+</div>
+<div style={{display:"flex",justifyContent:"space-between",marginTop:8,alignItems:"center"}}>
+<span style={{fontSize:11,color:"#888"}}>{fmt(d.monthly_payment)} €/lună | {monthsLeft} luni | {pct}%</span>
+<button className="btn-neon-green" onClick={async()=>{await api(`/debts/${d.id}/pay`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:parseFloat(d.monthly_payment)})});location.reload();}}>PLĂTEȘTE</button>
+</div>
+</div>
+);
+})}
+{(!debts||!debts.length)&&<div style={{color:"#333",textAlign:"center",padding:30}}>Nicio datorie activă 🎉</div>}
+</>}
+{tab==="export"&&<ExportSection/>}
+</div>
+);
+}
+
+function ExportSection(){
+const[method,setMethod]=useState(“all”);const[month,setMonth]=useState(new Date().getMonth()+1);const[year,setYear]=useState(new Date().getFullYear());const[exp,setExp]=useState(null);
+const doExport=async()=>{let u=`/export?year=${year}`;if(month)u+=`&month=${month}`;if(method!==“all”)u+=`&payment_method=${method}`;setExp(await api(u));};
+return(<>
+
+<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:12}}>📥 Export tranzacții</div>
+<div style={{display:"flex",gap:6,marginBottom:10}}>
+{["all","bank","cash"].map(m=><button key={m} onClick={()=>setMethod(m)} className="btn" style={{padding:"6px 14px",fontSize:12,background:method===m?"rgba(212,175,55,0.15)":"transparent"}}>{m==="all"?"TOTAL":m==="bank"?"CONT":"CASH"}</button>)}
+</div>
+<div style={{display:"flex",gap:8,marginBottom:12}}>
+<select value={month} onChange={e=>setMonth(e.target.value)} className="input" style={{flex:1}}>{[...Array(12)].map((_,i)=><option key={i} value={i+1}>Luna {i+1}</option>)}</select>
+<select value={year} onChange={e=>setYear(e.target.value)} className="input" style={{flex:1}}>{[2023,2024,2025,2026].map(y=><option key={y} value={y}>{y}</option>)}</select>
+</div>
+<button onClick={doExport} className="btn-gold" style={{width:"100%"}}>GENEREAZĂ</button>
+</div>
+{exp&&<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:8}}>Rezultat: {exp.period}</div>
+<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:12}}>
+<div><div style={{fontSize:10,color:"#888"}}>Venituri</div><div style={{fontSize:16,color:"#00FF41",fontWeight:700}}>{fmt(exp.summary?.income)} €</div></div>
+<div><div style={{fontSize:10,color:"#888"}}>Cheltuieli</div><div style={{fontSize:16,color:"#FF0040",fontWeight:700}}>{fmt(exp.summary?.expenses)} €</div></div>
+<div><div style={{fontSize:10,color:"#888"}}>Sold</div><div style={{fontSize:16,color:"#D4AF37",fontWeight:700}}>{fmt(exp.summary?.balance)} €</div></div>
+</div>
+<div style={{fontSize:11,color:"#888",marginBottom:8}}>{exp.summary?.count||0} tranzacții</div>
+<div style={{maxHeight:200,overflowY:"auto"}}>
+{(exp.transactions||[]).map((t,i)=>(
+<div key={i} style={{display:"flex",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid #111",fontSize:12}}>
+<span>{t.categories?.icon} {(t.description||"").substring(0,20)}</span>
+<span style={{color:t.type==="income"?"#00FF41":"#FF0040",fontWeight:600}}>{t.type==="income"?"+":"-"}{fmt(t.amount)} €</span>
+</div>
+))}
+</div>
+</div>}
+</>);
+}
+
+function SettingsPage({data}){
+const[tab,setTab]=useState(“subs”);const{subscriptions,categories}=data;
+return(
+
+<div style={{padding:"0 16px"}} className="fade-in">
+<div style={{padding:"16px 4px"}}><span style={{fontSize:18,fontWeight:700,color:"#fff"}}>⚙️ Setări</span></div>
+<div style={{display:"flex",gap:4,marginBottom:16}}>
+{[{id:"subs",l:"📱 Abon."},{id:"cats",l:"📂 Categ."},{id:"api",l:"🔗 API"}].map(t=>(
+<button key={t.id} onClick={()=>setTab(t.id)} className="btn" style={{padding:"8px 12px",fontSize:11,background:tab===t.id?"rgba(212,175,55,0.15)":"transparent",borderColor:tab===t.id?"#D4AF37":"#333"}}>{t.l}</button>
+))}
+</div>
+{tab==="subs"&&<>
+{(subscriptions||[]).map((s,i)=>(
+<div key={i} className="card">
+<div style={{display:"flex",justifyContent:"space-between"}}>
+<div><div style={{fontSize:14,fontWeight:600,color:"#fff"}}>{s.name}</div><div style={{fontSize:11,color:"#888"}}>{s.provider} • {s.frequency}</div></div>
+<div style={{textAlign:"right"}}><div style={{fontSize:16,fontWeight:700,color:"#D4AF37"}}>{fmt(s.amount)} €</div><div style={{fontSize:10,color:s.status==="active"?"#00FF41":"#FF0040"}}>{s.status==="active"?"● ACTIV":"○ ANULAT"}</div></div>
+</div>
+</div>
+))}
+{(!subscriptions||!subscriptions.length)&&<div style={{color:"#333",textAlign:"center",padding:30}}>Niciun abonament</div>}
+</>}
+{tab==="cats"&&<div className="card">{(categories||[]).map((c,i)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",padding:"6px 0",borderBottom:"1px solid #111"}}><span>{c.icon} {c.name}</span><span style={{fontSize:11,color:c.type==="income"?"#00FF41":"#888",padding:"2px 8px",background:"#1a1a1a",borderRadius:4}}>{c.type}</span></div>))}</div>}
+{tab==="api"&&<div className="card">
+<div style={{fontSize:13,fontWeight:700,color:"#fff",marginBottom:12}}>🔗 Webhook URLs</div>
+{[{l:"Venit",u:"/income"},{l:"Cheltuială",u:"/expense"},{l:"Factură",u:"/invoice"},{l:"Taxă",u:"/tax"},{l:"Webhook",u:"/webhook"},{l:"Email",u:"/email"},{l:"Chatbot",u:"/finance-chatbot/chat",full:true}].map((e,i)=>(
+<div key={i} style={{marginBottom:10}}>
+<div style={{fontSize:11,color:"#D4AF37",fontWeight:600}}>{e.l}</div>
+<div style={{fontSize:9,color:"#555",wordBreak:"break-all",padding:"4px 0"}}>{e.full?API.replace("/finance-api","")+e.u:API+e.u}</div>
+</div>
+))}
+</div>}
+</div>
+);
+}
+
+ReactDOM.createRoot(document.getElementById(“root”)).render(<App/>);
+</script>
+
+</body>
+</html>
